@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中小学人工智能科普互动体验小站 · 零配置公益教学资源</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%);
+      color: #fff;
+      padding: 28px 20px 24px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.2);
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 0.96rem;
+      opacity: 0.92;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .badge-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 22px auto 0;
+      padding: 0 16px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      cursor: pointer;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel-title {
+      font-size: 1.3rem;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    .panel-desc {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 18px;
+    }
+
+    .tip-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 16px;
+      color: #1e3a8a;
+    }
+
+    /* 实验一：像素矩阵 */
+    .pixel-layout {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .pixel-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pixel-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 38px);
+      grid-template-rows: repeat(7, 38px);
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 8px;
+      border-radius: 12px;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .pixel-cell {
+      width: 38px;
+      height: 38px;
+      background: #ffffff;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      font-weight: 700;
+      transition: background 0.12s, transform 0.08s;
+    }
+
+    .pixel-cell.on {
+      background: #1d4ed8;
+      color: #dbeafe;
+      transform: scale(0.96);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      color: #fff;
+    }
+
+    .pixel-right {
+      display: grid;
+      gap: 16px;
+    }
+
+    .subcard {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .subcard h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+
+    .matrix-text {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 10px 14px;
+      border-radius: 8px;
+      letter-spacing: 3px;
+      overflow-x: auto;
+    }
+
+    .match-row {
+      margin-bottom: 10px;
+    }
+
+    .match-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .bar-bg {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .guess-banner {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #ecfdf5;
+      color: #065f46;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    /* 实验二：决策树与阈值滑块 */
+    .exp2-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .tree-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .tree-node {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .tree-node.active-node {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: #1e40af;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+    }
+
+    .tree-node.result-node {
+      border-color: var(--accent);
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .tree-branch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .branch-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .edge-tag {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: #e2e8f0;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .edge-tag.active-edge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .question-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .slider-wrap {
+      margin: 14px 0;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .sample-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .fruit-chip {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .fruit-chip.correct {
+      border-color: #10b981;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .fruit-chip.wrong {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    /* 实验三：素养测验 */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .quiz-opt.is-right {
+      border-color: #10b981;
+      background: #ecfdf5;
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .quiz-opt.is-wrong {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .quiz-feedback {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .quiz-score-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #eff6ff;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 0 16px;
+    }
+
+    @media (max-width: 780px) {
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+      .pixel-layout,
+      .exp2-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      header {
+        padding: 20px 14px 18px;
+      }
+      header h1 {
+        font-size: 1.35rem;
+      }
+      .panel {
+        padding: 16px 12px;
+      }
+      .pixel-grid {
+        grid-template-columns: repeat(7, 34px);
+        grid-template-rows: repeat(7, 34px);
+        gap: 3px;
+        padding: 6px;
+      }
+      .pixel-cell {
+        width: 34px;
+        height: 34px;
+        font-size: 0.68rem;
+      }
+      .matrix-text {
+        font-size: 0.82rem;
+        letter-spacing: 2px;
+        padding: 8px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>中小学人工智能科普互动体验小站</h1>
+    <p>打开浏览器即可体验，无需安装 Python 环境——边玩边理解计算机视觉、决策树分类与 AI 安全素养</p>
+    <div class="badge-row">
+      <span class="badge">新课标信息科技 · 公益开源</span>
+      <span class="badge">零环境配置 · 触控与桌面自适应</span>
+      <span class="badge">计算机科学与技术（师范）社会实践小组研发</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" aria-label="实验模块切换">
+      <button class="tab-btn active" data-tab="exp1">实验一：AI 如何“看”图？</button>
+      <button class="tab-btn" data-tab="exp2">实验二：AI 如何做判断？</button>
+      <button class="tab-btn" data-tab="exp3">实验三：AI 素养闯关测验</button>
+    </nav>
+
+    <!-- 实验一 -->
+    <section id="exp1" class="panel active">
+      <h2 class="panel-title">实验一：像素矩阵与特征识别（7×7 图像数字化模拟）</h2>
+      <p class="panel-desc">在左侧方格中点击或拖动鼠标画出一个图案，观察人类眼中的“图形”如何变成计算机眼中的“0/1 数字矩阵”，并看 AI 如何匹配最像的模板。</p>
+
+      <div class="pixel-layout">
+        <div class="pixel-left">
+          <div id="pixelGrid" class="pixel-grid" aria-label="7x7 像素画板"></div>
+          <div id="pixelCounter" style="font-size:0.84rem;color:var(--muted);font-weight:600;">已点亮像素：0 / 49</div>
+          <div class="btn-group">
+            <button class="btn btn-primary" data-preset="smile">预设：笑脸</button>
+            <button class="btn" data-preset="heart">预设：爱心</button>
+            <button class="btn" data-preset="arrow">预设：向上箭头</button>
+            <button class="btn" data-preset="seven">预设：数字 7</button>
+            <button class="btn" data-preset="house">预设：小房子</button>
+            <button class="btn" data-preset="tree">预设：小树</button>
+            <button class="btn" data-preset="clear">清空画板</button>
+          </div>
+        </div>
+
+        <div class="pixel-right">
+          <div class="subcard">
+            <h3>1. 计算机眼中的“数字矩阵”（0 = 白，1 = 蓝）</h3>
+            <pre id="matrixOutput" class="matrix-text"></pre>
+          </div>
+
+          <div class="subcard">
+            <h3>2. 模板特征相似度匹配结果</h3>
+            <div id="similarityBars"></div>
+            <div id="guessBanner" class="guess-banner"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <strong>课堂小原理：</strong>计算机并不认识“笑脸”或“爱心”。它先把图像切分成一个个小格子（像素），再用数字记录每个格子的颜色（这里简化为 0 和 1），最后计算当前矩阵与已知样本的重合度。这就是图像识别最基础的“图像数字化 + 特征匹配”思想！
+      </div>
+    </section>
+
+    <!-- 实验二 -->
+    <section id="exp2" class="panel">
+      <h2 class="panel-title">实验二：可视化决策树与阈值学习</h2>
+      <p class="panel-desc">人工智能做判断往往依赖“一层层提问”（决策树）或从数据中找一条“最优分界线”（阈值分类）。通过下面两个小实验亲自扮演一回 AI 决策器！</p>
+
+      <div class="exp2-grid">
+        <!-- 2A: 交互式决策树 -->
+        <div class="subcard">
+          <h3>A. 垃圾分类“决策树”推理模拟</h3>
+          <div style="margin-bottom:10px;">
+            <div style="font-size:0.84rem;color:var(--muted);margin-bottom:6px;">选一个常见物品开始分类体验（也可直接点击下方按钮）：</div>
+            <div class="btn-group" id="sampleItemBtns" style="justify-content:flex-start;">
+              <button class="btn" data-sample-item="🍎 苹果核">🍎 苹果核</button>
+              <button class="btn" data-sample-item="🥤 塑料矿泉水瓶">🥤 塑料矿泉水瓶</button>
+              <button class="btn" data-sample-item="🔋 废旧干电池">🔋 废旧干电池</button>
+            </div>
+            <div id="activeSampleLabel" style="font-size:0.84rem;color:var(--primary);font-weight:700;margin-top:6px;">当前待分类物品：请点击下方按钮或先选择示例物品</div>
+          </div>
+          <div class="question-box">
+            <div id="treePrompt" style="font-weight:700;margin-bottom:10px;"></div>
+            <div id="treeControls" class="btn-group"></div>
+          </div>
+
+          <div class="tree-diagram">
+            <div id="node-root" class="tree-node active-node">根节点：它会腐烂发臭吗？</div>
+            <div class="tree-branch">
+              <div class="branch-col">
+                <span id="edge-yes" class="edge-tag">是</span>
+                <div id="node-kitchen" class="tree-node result-node">厨余垃圾（如菜叶果皮）</div>
+              </div>
+              <div class="branch-col">
+                <span id="edge-no" class="edge-tag">否</span>
+                <div id="node-mid" class="tree-node">它能回收再利用吗？</div>
+                <div class="tree-branch">
+                  <div class="branch-col">
+                    <span id="edge-mid-yes" class="edge-tag">是</span>
+                    <div id="node-recycle" class="tree-node result-node">可回收物</div>
+                  </div>
+                  <div class="branch-col">
+                    <span id="edge-mid-no" class="edge-tag">否</span>
+                    <div id="node-other" class="tree-node result-node">其他/有害垃圾</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2B: 阈值分类滑块 -->
+        <div class="subcard">
+          <h3>B. 体验“机器学习找分界线”：西瓜甜度判定</h3>
+          <p style="font-size:0.86rem;color:var(--muted);">规则：含糖量 ≥ 阈值 判定为【甜瓜】，否则为【不够甜】。拖动滑块，看看哪个阈值准确率最高！</p>
+
+          <div class="slider-wrap">
+            <label for="sweetSlider" style="font-weight:700;font-size:0.9rem;">
+              当前甜度分界阈值：<span id="thresholdVal" style="color:var(--primary);">10</span> 度
+            </label>
+            <input id="sweetSlider" type="range" min="4" max="16" step="1" value="10" />
+          </div>
+
+          <div id="fruitSamples" class="sample-dots"></div>
+          <div id="accuracyResult" class="guess-banner"></div>
+          <div id="bestAccuracyNote" style="font-size:0.84rem;color:#1d4ed8;font-weight:700;margin-top:6px;">历史最高探索准确率：75%（试着左右拖动滑块找最高值！）</div>
+          <p style="font-size:0.82rem;color:var(--muted);margin-top:8px;">
+            注：绿色边框表示 AI 判断与真实标签一致，红色表示判断失误。真正的机器学习就是自动寻找失误最少的那条分界线！
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 实验三 -->
+    <section id="exp3" class="panel">
+      <h2 class="panel-title">实验三：新课标 AI 素养闯关小测验</h2>
+      <p class="panel-desc">结合信息意识、计算思维与信息社会责任，完成 5 道情景小题，检验你的 AI 安全与科学素养。</p>
+
+      <div class="quiz-score-bar">
+        <span id="quizProgress">当前进度：已作答 0 / 5 题</span>
+        <span id="quizScore">得分：0 分</span>
+        <button id="resetQuizBtn" class="btn">重新开始测验</button>
+      </div>
+
+      <div id="quizAchievement" class="guess-banner" style="display:none;margin-bottom:14px;"></div>
+
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <footer>
+    中小学信息科技线上科普公益资源包 · 针对国内 32 份免费平台调研样本 0% 支持免安装实操的痛点开发 · 纯静态单页应用（支持 GitHub Pages / Gitee Pages 一键托管）<br />
+    项目班级与署名：23计师1班实践小组（杨穗炜、赵佳涵、杨思帆） ｜ 开源仓库：<a href="https://github.com/guguzhao3972-max/ai-enlightenment-web" target="_blank" style="color:var(--primary);">https://github.com/guguzhao3972-max/ai-enlightenment-web</a>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // 1. 页签切换逻辑
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const panels = document.querySelectorAll(".panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-tab");
+          tabBtns.forEach((b) => b.classList.remove("active"));
+          panels.forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(targetId).classList.add("active");
+        });
+      });
+
+      // 2. 实验一：7x7 像素矩阵与模板匹配（共 6 个内置教学预设图案）
+      const SIZE = 7;
+      const PRESETS = {
+        smile: {
+          name: "笑脸",
+          data: [
+            0,0,0,0,0,0,0,
+            0,1,1,0,1,1,0,
+            0,1,1,0,1,1,0,
+            0,0,0,0,0,0,0,
+            1,0,0,0,0,0,1,
+            0,1,1,1,1,1,0,
+            0,0,0,0,0,0,0
+          ]
+        },
+        heart: {
+          name: "爱心",
+          data: [
+            0,1,1,0,1,1,0,
+            1,1,1,1,1,1,1,
+            1,1,1,1,1,1,1,
+            0,1,1,1,1,1,0,
+            0,0,1,1,1,0,0,
+            0,0,0,1,0,0,0,
+            0,0,0,0,0,0,0
+          ]
+        },
+        arrow: {
+          name: "向上箭头",
+          data: [
+            0,0,0,1,0,0,0,
+            0,0,1,1,1,0,0,
+            0,1,0,1,0,1,0,
+            1,0,0,1,0,0,1,
+            0,0,0,1,0,0,0,
+            0,0,0,1,0,0,0,
+            0,0,0,1,0,0,0
+          ]
+        },
+        seven: {
+          name: "数字 7",
+          data: [
+            0,1,1,1,1,1,0,
+            0,0,0,0,0,1,0,
+            0,0,0,0,1,0,0,
+            0,0,0,1,0,0,0,
+            0,0,1,0,0,0,0,
+            0,0,1,0,0,0,0,
+            0,0,1,0,0,0,0
+          ]
+        },
+        house: {
+          name: "小房子",
+          data: [
+            0,0,0,1,0,0,0,
+            0,0,1,1,1,0,0,
+            0,1,1,1,1,1,0,
+            1,1,0,0,0,1,1,
+            0,1,0,1,0,1,0,
+            0,1,0,1,0,1,0,
+            0,1,1,1,1,1,0
+          ]
+        },
+        tree: {
+          name: "小树",
+          data: [
+            0,0,0,1,0,0,0,
+            0,0,1,1,1,0,0,
+            0,1,1,1,1,1,0,
+            0,0,1,1,1,0,0,
+            0,1,1,1,1,1,0,
+            0,0,0,1,0,0,0,
+            0,0,1,1,1,0,0
+          ]
+        }
+      };
+
+      const gridState = new Array(SIZE * SIZE).fill(0);
+      const pixelGridEl = document.getElementById("pixelGrid");
+      const pixelCounterEl = document.getElementById("pixelCounter");
+      const matrixOutputEl = document.getElementById("matrixOutput");
+      const similarityBarsEl = document.getElementById("similarityBars");
+      const guessBannerEl = document.getElementById("guessBanner");
+      let isDragging = false;
+      let dragValue = 1;
+
+      function renderGridAndAnalysis() {
+        const cells = pixelGridEl.children;
+        for (let i = 0; i < gridState.length; i++) {
+          const on = gridState[i] === 1;
+          cells[i].classList.toggle("on", on);
+          cells[i].textContent = on ? "1" : "0";
+        }
+
+        // 输出 0/1 矩阵文本
+        const lines = [];
+        for (let r = 0; r < SIZE; r++) {
+          lines.push(gridState.slice(r * SIZE, (r + 1) * SIZE).join(" "));
+        }
+        matrixOutputEl.textContent = lines.join("\n");
+
+        // 计算和 6 个内置模板的逐像素吻合度
+        const activePixels = gridState.reduce((acc, v) => acc + v, 0);
+        pixelCounterEl.textContent = "已点亮像素：" + activePixels + " / " + (SIZE * SIZE);
+        const results = Object.keys(PRESETS).map((key) => {
+          const tpl = PRESETS[key];
+          let same = 0;
+          for (let i = 0; i < gridState.length; i++) {
+            if (gridState[i] === tpl.data[i]) same++;
+          }
+          const pct = Math.round((same / (SIZE * SIZE)) * 100);
+          return { key, name: tpl.name, pct };
+        });
+
+        results.sort((a, b) => b.pct - a.pct);
+
+        similarityBarsEl.innerHTML = results
+          .map(
+            (r) => `
+            <div class="match-row">
+              <div class="match-label">
+                <span>${r.name}</span>
+                <span>${r.pct}%</span>
+              </div>
+              <div class="bar-bg">
+                <div class="bar-fill" style="width:${r.pct}%"></div>
+              </div>
+            </div>`
+          )
+          .join("");
+
+        if (activePixels === 0) {
+          guessBannerEl.textContent = "画板目前为空，点击左侧方格或“预设”按钮开始画图吧！";
+        } else {
+          guessBannerEl.textContent =
+            "AI 识别结论：最像【" + results[0].name + "】（逐像素吻合度 " + results[0].pct + "%）";
+        }
+      }
+
+      for (let i = 0; i < SIZE * SIZE; i++) {
+        const cell = document.createElement("div");
+        cell.className = "pixel-cell";
+        cell.dataset.index = String(i);
+        cell.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          isDragging = true;
+          dragValue = gridState[i] === 1 ? 0 : 1;
+          gridState[i] = dragValue;
+          renderGridAndAnalysis();
+        });
+        pixelGridEl.appendChild(cell);
+      }
+
+      pixelGridEl.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const target = document.elementFromPoint(e.clientX, e.clientY);
+        if (target && target.classList.contains("pixel-cell")) {
+          const idx = Number(target.dataset.index);
+          if (!Number.isNaN(idx) && gridState[idx] !== dragValue) {
+            gridState[idx] = dragValue;
+            renderGridAndAnalysis();
+          }
+        }
+      });
+
+      const stopDrag = () => {
+        isDragging = false;
+      };
+      window.addEventListener("pointerup", stopDrag);
+      window.addEventListener("pointercancel", stopDrag);
+
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-preset");
+          if (key === "clear") {
+            gridState.fill(0);
+          } else if (PRESETS[key]) {
+            PRESETS[key].data.forEach((v, idx) => {
+              gridState[idx] = v;
+            });
+          }
+          renderGridAndAnalysis();
+        });
+      });
+
+      // 默认载入笑脸图案
+      PRESETS.smile.data.forEach((v, idx) => {
+        gridState[idx] = v;
+      });
+      renderGridAndAnalysis();
+
+      // 3. 实验二 A：交互式决策树
+      const treePromptEl = document.getElementById("treePrompt");
+      const treeControlsEl = document.getElementById("treeControls");
+      const activeSampleLabelEl = document.getElementById("activeSampleLabel");
+      let selectedSampleItem = "";
+      let treeStep = "root";
+
+      document.querySelectorAll("[data-sample-item]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedSampleItem = btn.getAttribute("data-sample-item") || "";
+          activeSampleLabelEl.textContent = "当前待分类物品：【" + selectedSampleItem + "】——请根据问题逐层判断";
+          treeStep = "root";
+          renderTreeStep();
+        });
+      });
+
+      function clearTreeHighlights() {
+        ["node-root", "node-kitchen", "node-mid", "node-recycle", "node-other"].forEach((id) => {
+          document.getElementById(id).classList.remove("active-node");
+        });
+        ["edge-yes", "edge-no", "edge-mid-yes", "edge-mid-no"].forEach((id) => {
+          document.getElementById(id).classList.remove("active-edge");
+        });
+      }
+
+      function renderTreeStep() {
+        clearTreeHighlights();
+        treeControlsEl.innerHTML = "";
+
+        if (treeStep === "root") {
+          document.getElementById("node-root").classList.add("active-node");
+          treePromptEl.textContent = "第 1 步判断：手里的这件垃圾会腐烂发臭吗（例如剩菜、果皮）？";
+          addTreeBtn("会（是）", () => {
+            treeStep = "kitchen";
+            renderTreeStep();
+          });
+          addTreeBtn("不会（否）", () => {
+            treeStep = "mid";
+            renderTreeStep();
+          });
+        } else if (treeStep === "kitchen") {
+          document.getElementById("node-root").classList.add("active-node");
+          document.getElementById("edge-yes").classList.add("active-edge");
+          document.getElementById("node-kitchen").classList.add("active-node");
+          treePromptEl.textContent = "判定结果：请投入【厨余垃圾桶】！";
+          addTreeBtn("重新分类下一件", () => {
+            treeStep = "root";
+            renderTreeStep();
+          });
+        } else if (treeStep === "mid") {
+          document.getElementById("node-root").classList.add("active-node");
+          document.getElementById("edge-no").classList.add("active-edge");
+          document.getElementById("node-mid").classList.add("active-node");
+          treePromptEl.textContent = "第 2 步判断：它属于纸张、塑料瓶或金属等可回收材质吗？";
+          addTreeBtn("可以回收（是）", () => {
+            treeStep = "recycle";
+            renderTreeStep();
+          });
+          addTreeBtn("不能回收（否）", () => {
+            treeStep = "other";
+            renderTreeStep();
+          });
+        } else if (treeStep === "recycle") {
+          document.getElementById("node-root").classList.add("active-node");
+          document.getElementById("edge-no").classList.add("active-edge");
+          document.getElementById("node-mid").classList.add("active-node");
+          document.getElementById("edge-mid-yes").classList.add("active-edge");
+          document.getElementById("node-recycle").classList.add("active-node");
+          treePromptEl.textContent = "判定结果：请投入【可回收物垃圾桶】！";
+          addTreeBtn("重新分类下一件", () => {
+            treeStep = "root";
+            renderTreeStep();
+          });
+        } else if (treeStep === "other") {
+          document.getElementById("node-root").classList.add("active-node");
+          document.getElementById("edge-no").classList.add("active-edge");
+          document.getElementById("node-mid").classList.add("active-node");
+          document.getElementById("edge-mid-no").classList.add("active-edge");
+          document.getElementById("node-other").classList.add("active-node");
+          treePromptEl.textContent = "判定结果：请投入【其他垃圾或有害垃圾桶】！";
+          addTreeBtn("重新分类下一件", () => {
+            treeStep = "root";
+            renderTreeStep();
+          });
+        }
+      }
+
+      function addTreeBtn(label, onClick) {
+        const b = document.createElement("button");
+        b.className = "btn btn-primary";
+        b.textContent = label;
+        b.addEventListener("click", onClick);
+        treeControlsEl.appendChild(b);
+      }
+
+      renderTreeStep();
+
+      // 4. 实验二 B：甜度阈值分类滑块
+      const FRUIT_DATA = [
+        { name: "瓜A", sugar: 5, sweet: false },
+        { name: "瓜B", sugar: 7, sweet: false },
+        { name: "瓜C", sugar: 8, sweet: false },
+        { name: "瓜D", sugar: 9, sweet: true },
+        { name: "瓜E", sugar: 11, sweet: false },
+        { name: "瓜F", sugar: 12, sweet: true },
+        { name: "瓜G", sugar: 13, sweet: true },
+        { name: "瓜H", sugar: 15, sweet: true }
+      ];
+
+      const sweetSlider = document.getElementById("sweetSlider");
+      const thresholdValEl = document.getElementById("thresholdVal");
+      const fruitSamplesEl = document.getElementById("fruitSamples");
+      const accuracyResultEl = document.getElementById("accuracyResult");
+      const bestAccuracyNoteEl = document.getElementById("bestAccuracyNote");
+      let bestAccFound = 0;
+
+      function updateThreshold() {
+        const th = Number(sweetSlider.value);
+        thresholdValEl.textContent = String(th);
+        let right = 0;
+
+        fruitSamplesEl.innerHTML = FRUIT_DATA.map((item) => {
+          const predSweet = item.sugar >= th;
+          const ok = predSweet === item.sweet;
+          if (ok) right++;
+          return `
+            <div class="fruit-chip ${ok ? "correct" : "wrong"}">
+              ${item.name}（糖度 ${item.sugar}）<br />
+              真实：${item.sweet ? "甜" : "不甜"} ｜ AI：${predSweet ? "甜" : "不甜"}
+            </div>`;
+        }).join("");
+
+        const acc = Math.round((right / FRUIT_DATA.length) * 100);
+        if (acc > bestAccFound) bestAccFound = acc;
+        accuracyResultEl.textContent =
+          "当前模型准确率：" + right + " / " + FRUIT_DATA.length + "（" + acc + "%）";
+        bestAccuracyNoteEl.textContent =
+          "历史最高探索准确率：" + bestAccFound + "%" + (bestAccFound >= 88 ? "（已找到全局最优分界线！）" : "（试着继续拖动滑块寻找更高准确率）");
+      }
+
+      sweetSlider.addEventListener("input", updateThreshold);
+      updateThreshold();
+
+      // 5. 实验三：AI 素养闯关小测验（对照新课标四大核心素养）
+      const QUIZ_DATA = [
+        {
+          competency: "信息意识",
+          q: "1. 在图像识别中，计算机最先要把一张照片转换成什么才能处理？",
+          options: [
+            "A. 由数字组成的像素矩阵",
+            "B. 一段手写中文描述",
+            "C. 只有电脑能听懂的音乐"
+          ],
+          answer: 0,
+          explain: "正确！计算机无法直接“看见”图像意义，必须先通过数字化将图像拆分为像素点并编码为数字矩阵。"
+        },
+        {
+          competency: "计算思维",
+          q: "2. 如果只用“白天晴朗的猫照片”训练识猫 AI，遇到夜晚的猫照片时它可能会怎样？",
+          options: [
+            "A. 依然 100% 准确无误",
+            "B. 识别准确率明显下降",
+            "C. 自动把照片变成白天的样子"
+          ],
+          answer: 1,
+          explain: "正确！AI 的表现高度依赖训练数据的多样性，训练数据覆盖不足会导致“数据偏差”，遇到新场景容易出错。"
+        },
+        {
+          competency: "数字化学习与创新",
+          q: "3. 使用大模型做作业或查资料时，它自信满满地编造了一个不存在的历史事件，这种现象叫什么？",
+          options: [
+            "A. AI 幻觉（Hallucination）",
+            "B. 电脑中病毒",
+            "C. 网速太慢"
+          ],
+          answer: 0,
+          explain: "正确！生成式 AI 根据概率预测下一个词，有时会“一本正经地胡说八道”（AI 幻觉），重要事实一定要交叉核实。"
+        },
+        {
+          competency: "信息社会责任",
+          q: "4. 收到“好朋友”发来的视频通话，对方声音和长相都一样，但开口就让你立刻转账救急，最安全的做法是？",
+          options: [
+            "A. 既然看到了脸，立刻先转钱帮忙",
+            "B. 警惕 AI 换脸/拟声诈骗，立即通过原预留电话或当面核实",
+            "C. 在视频里问对方是不是真人"
+          ],
+          answer: 1,
+          explain: "正确！现在的 AI 深度伪造技术可以实时模仿声音和人脸，涉及资金或隐私信息务必通过多渠道核实真实身份。"
+        },
+        {
+          competency: "信息社会责任",
+          q: "5. 下列哪项最能体现我们在信息社会使用人工智能时的“责任意识”？",
+          options: [
+            "A. 把 AI 生成的文章直接署上自己名字参赛",
+            "B. 随意把同学的清晰正面照上传到陌生换脸网站",
+            "C. 保护个人隐私数据，不传播虚假合成信息，合理标注 AI 辅助内容"
+          ],
+          answer: 2,
+          explain: "正确！遵守法律法规与伦理规范、保护个人隐私与肖像权、不制造传播虚假信息，是信息科技新课标强调的信息社会责任。"
+        }
+      ];
+
+      const quizContainerEl = document.getElementById("quizContainer");
+      const quizProgressEl = document.getElementById("quizProgress");
+      const quizScoreEl = document.getElementById("quizScore");
+      const quizAchievementEl = document.getElementById("quizAchievement");
+      const resetQuizBtn = document.getElementById("resetQuizBtn");
+      let answeredState = [];
+
+      function renderQuiz() {
+        answeredState = new Array(QUIZ_DATA.length).fill(null);
+        quizAchievementEl.style.display = "none";
+        updateQuizHeader();
+        quizContainerEl.innerHTML = "";
+
+        QUIZ_DATA.forEach((item, qIdx) => {
+          const box = document.createElement("div");
+          box.className = "quiz-item";
+
+          const qTitle = document.createElement("div");
+          qTitle.className = "quiz-q";
+          const tag = document.createElement("span");
+          tag.textContent = "[" + item.competency + "] ";
+          tag.style.color = "var(--primary)";
+          qTitle.appendChild(tag);
+          qTitle.appendChild(document.createTextNode(item.q));
+          box.appendChild(qTitle);
+
+          const optWrap = document.createElement("div");
+          optWrap.className = "quiz-options";
+
+          const fb = document.createElement("div");
+          fb.className = "quiz-feedback";
+
+          item.options.forEach((optText, oIdx) => {
+            const btn = document.createElement("button");
+            btn.className = "quiz-opt";
+            btn.textContent = optText;
+            btn.addEventListener("click", () => {
+              if (answeredState[qIdx] !== null) return;
+              const isCorrect = oIdx === item.answer;
+              answeredState[qIdx] = isCorrect;
+
+              const siblings = optWrap.querySelectorAll(".quiz-opt");
+              siblings.forEach((sb, sIdx) => {
+                sb.disabled = true;
+                if (sIdx === item.answer) sb.classList.add("is-right");
+              });
+              if (!isCorrect) {
+                btn.classList.add("is-wrong");
+              }
+
+              fb.style.display = "block";
+              fb.style.background = isCorrect ? "#ecfdf5" : "#fef2f2";
+              fb.style.color = isCorrect ? "#065f46" : "#991b1b";
+              fb.textContent = (isCorrect ? "回答正确！" : "再想一想：") + item.explain;
+              updateQuizHeader();
+            });
+            optWrap.appendChild(btn);
+          });
+
+          box.appendChild(optWrap);
+          box.appendChild(fb);
+          quizContainerEl.appendChild(box);
+        });
+      }
+
+      function updateQuizHeader() {
+        const done = answeredState.filter((v) => v !== null).length;
+        const score = answeredState.filter((v) => v === true).length * 20;
+        quizProgressEl.textContent = "当前进度：已作答 " + done + " / " + QUIZ_DATA.length + " 题";
+        quizScoreEl.textContent = "得分：" + score + " 分";
+        if (done === QUIZ_DATA.length) {
+          let title = "继续加油";
+          if (score >= 80) title = "AI 启蒙小达人";
+          else if (score >= 60) title = "AI 探索新星";
+          quizAchievementEl.style.display = "block";
+          quizAchievementEl.textContent = "闯关完成！总得分 " + score + " / 100 分，解锁称号：【" + title + "】";
+        }
+      }
+
+      resetQuizBtn.addEventListener("click", renderQuiz);
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
